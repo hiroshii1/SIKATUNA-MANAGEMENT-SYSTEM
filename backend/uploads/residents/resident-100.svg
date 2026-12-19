@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00838f"/>
+      <stop offset="100%" stop-color="#26c6da"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg)"/>
+  <circle cx="165" cy="35" r="28" fill="rgba(255,255,255,0.1)"/>
+  <circle cx="30" cy="170" r="36" fill="rgba(255,255,255,0.08)"/>
+  <path d="M58 94 C54 62, 72 40, 100 40 C128 40, 146 62, 142 94 L146 132 C136 126, 126 122, 100 122 C74 122, 64 126, 54 132 Z" fill="#1e293b"/>
+  <path d="M36 200 C40 156, 66 138, 100 138 C134 138, 160 156, 164 200 Z" fill="#fef3c7"/>
+  <rect x="86" y="116" width="28" height="28" rx="12" fill="#f3c6a5"/>
+  <ellipse cx="100" cy="90" rx="34" ry="38" fill="#f3c6a5"/>
+  <path d="M62 84 C62 56, 78 44, 100 44 C122 44, 138 56, 138 84 C128 70, 114 66, 100 66 C86 66, 72 70, 62 84 Z" fill="#1e293b"/>
+  <circle cx="88" cy="92" r="3.5" fill="#1e293b"/>
+  <circle cx="112" cy="92" r="3.5" fill="#1e293b"/>
+  <path d="M90 108 Q100 115 110 108" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <rect x="142" y="156" width="44" height="28" rx="14" fill="rgba(15,23,42,0.55)"/>
+  <text x="164" y="175" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">VS</text>
+</svg>

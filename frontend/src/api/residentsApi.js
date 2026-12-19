@@ -1,49 +1,61 @@
-// import axios from 'axios'
+import axios from './axiosConfig';
 
-
-// const base = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api' })
-
-
-// export const getResidents = () => base.get('/residents')
-// export const getResident = (id) => base.get(`/residents/${id}`)
-// export const createResident = (payload) => base.post('/residents', payload)
-// export const updateResident = (id, payload) => base.put(`/residents/${id}`, payload)
-// export const deleteResident = (id) => base.delete(`/residents/${id}`)
-
-
-
-import axios from 'axios'
-
-const base = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
-})
-
-export const getResidents = () => base.get('/residents')
-export const getResident = (id) => base.get(`/residents/${id}`)
-
-// ✅ Modified to handle file uploads
-export const createResident = (payload) => {
-  const formData = new FormData()
-  for (const key in payload) {
-    if (payload[key] !== undefined && payload[key] !== null) {
-      formData.append(key, payload[key])
+const buildFormData = (data) => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (key === 'photo') {
+      if (value instanceof File) {
+        formData.append('photo', value);
+      }
+    } else if (value !== null && value !== undefined && value !== '') {
+      formData.append(key, typeof value === 'boolean' ? String(value) : value);
     }
-  }
-  return base.post('/residents', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
-}
+  });
+  return formData;
+};
 
-export const updateResident = (id, payload) => {
-  const formData = new FormData()
-  for (const key in payload) {
-    if (payload[key] !== undefined && payload[key] !== null) {
-      formData.append(key, payload[key])
-    }
-  }
-  return base.put(`/residents/${id}`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  })
-}
+export const getResidents = async (status = 'active') => {
+  const response = await axios.get('/residents', { params: { status } });
+  return response;
+};
 
-export const deleteResident = (id) => base.delete(`/residents/${id}`)
+export const getResident = async (id) => {
+  const response = await axios.get(`/residents/${id}`);
+  return response;
+};
+
+export const getResidentComplaints = async (id) => {
+  const response = await axios.get(`/residents/${id}/complaints`);
+  return response;
+};
+
+export const createResident = async (residentData) => {
+  const response = await axios.post('/residents', buildFormData(residentData));
+  return response;
+};
+
+export const updateResident = async (id, residentData) => {
+  const response = await axios.put(`/residents/${id}`, buildFormData(residentData));
+  return response;
+};
+
+export const deleteResident = async (id) => {
+  const response = await axios.delete(`/residents/${id}`);
+  return response;
+};
+
+export const transferOutResident = async (id, remarks) => {
+  const response = await axios.patch(`/residents/${id}/transfer-out`, { remarks });
+  return response;
+};
+
+export const restoreResident = async (id) => {
+  const response = await axios.patch(`/residents/${id}/restore`);
+  return response;
+};
+
+// Super admin only - Get statistics
+export const getResidentStatistics = async () => {
+  const response = await axios.get('/residents/statistics/summary');
+  return response;
+};

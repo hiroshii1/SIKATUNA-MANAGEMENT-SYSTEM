@@ -1,9 +1,8 @@
-import axios from "axios";
+import API from './axiosConfig';
 
-const base = axios.create({ baseURL: import.meta.env.VITE_API_URL || "http://localhost:4000/api" });
-
-export const getDocuments = () => base.get("/documents");
-export const getDocument = (id) => base.get(`/documents/${id}`);
-export const createDocument = (payload) => base.post("/documents", payload);
-export const updateDocument = (id, payload) => base.put(`/documents/${id}`, payload);
-export const deleteDocument = (id) => base.delete(`/documents/${id}`);
+export const getDocuments = () => API.get('/documents');
+export const getDocument = (id) => API.get(`/documents/${id}`);
+export const createDocument = (data) => API.post('/documents', data);
+export const updateDocument = (id, data) => API.put(`/documents/${id}`, data);
+export const deleteDocument = (id) => API.delete(`/documents/${id}`);
+export const issueCertificate = (id, data) => API.put(`/documents/${id}/issue`, data);

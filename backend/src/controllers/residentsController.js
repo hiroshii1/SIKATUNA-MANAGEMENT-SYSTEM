@@ -1,55 +1,110 @@
-// src/controllers/residentsController.js
-const pool = require('../config/db');
+// src/controllers/residentController.js
+import pool from '../config/db.js';
 
+// Add a new resident
+export const addResident = async (req, res) => {
+  try {
+    const {
+      first_name,
+      last_name,
+      middle_name,
+      dob,
+      gender,
+      civil_status,
+      place_of_birth,
+      nationality,
+      employment_status,
+      special_classification,
+      address,
+      household_no
+    } = req.body;
 
-exports.getAll = async (req, res, next) => {
-try {
-const [rows] = await pool.query('SELECT * FROM residents');
-res.json(rows);
-} catch (err) { next(err); }
+    // Basic validation
+    if (!first_name || !last_name) {
+      return res.status(400).json({ message: 'First name and last name are required' });
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO residents 
+       (first_name, last_name, middle_name, dob, gender, civil_status, place_of_birth, nationality, employment_status, special_classification, address, household_no) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [first_name, last_name, middle_name, dob, gender, civil_status, place_of_birth, nationality || null, employment_status || null, special_classification || null, address, household_no]
+    );
+
+    res.status(201).json({
+      message: 'Resident added successfully',
+      residentId: result.insertId
+    });
+  } catch (error) {
+    console.error('Error adding resident:', error);
+    res.status(500).json({ message: 'Error adding resident' });
+  }
 };
 
-
-exports.getById = async (req, res, next) => {
-try {
-const [rows] = await pool.query('SELECT * FROM residents WHERE id = ?', [req.params.id]);
-if (rows.length === 0) return res.status(404).json({ message: 'Resident not found' });
-res.json(rows[0]);
-} catch (err) { next(err); }
+// Get all residents
+export const getResidents = async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM residents ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (error) {
+    console.error('Error fetching residents:', error);
+    res.status(500).json({ message: 'Error fetching residents' });
+  }
 };
 
+// Update resident
+export const updateResident = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      first_name,
+      last_name,
+      middle_name,
+      dob,
+      gender,
+      civil_status,
+      place_of_birth,
+      nationality,
+      employment_status,
+      special_classification,
+      address,
+      household_no
+    } = req.body;
 
-exports.create = async (req, res, next) => {
-try {
-const { first_name, last_name, middle_name, dob, gender, civil_status, address, household_no, phone, email } = req.body;
-const [result] = await pool.query(
-`INSERT INTO residents (first_name, last_name, middle_name, dob, gender, civil_status, address, household_no, phone, email)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-[first_name, last_name, middle_name, dob, gender, civil_status, address, household_no, phone, email]
-);
-const [rows] = await pool.query('SELECT * FROM residents WHERE id = ?', [result.insertId]);
-res.status(201).json(rows[0]);
-} catch (err) { next(err); }
+    const [result] = await pool.query(
+      `UPDATE residents SET 
+       first_name = ?, last_name = ?, middle_name = ?, dob = ?, gender = ?, 
+       civil_status = ?, place_of_birth = ?, nationality = ?, employment_status = ?, 
+       special_classification = ?, address = ?, household_no = ? 
+       WHERE id = ?`,
+      [first_name, last_name, middle_name, dob, gender, civil_status, place_of_birth, nationality || null, employment_status || null, special_classification || null, address, household_no, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
+
+    res.json({ message: 'Resident updated successfully' });
+  } catch (error) {
+    console.error('Error updating resident:', error);
+    res.status(500).json({ message: 'Error updating resident' });
+  }
 };
 
+// Delete resident
+export const deleteResident = async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    const [result] = await pool.query('DELETE FROM residents WHERE id = ?', [id]);
+    
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Resident not found' });
+    }
 
-exports.update = async (req, res, next) => {
-try {
-const { id } = req.params;
-const fields = req.body;
-const sets = Object.keys(fields).map(k => `${k} = ?`).join(', ');
-const values = Object.values(fields);
-values.push(id);
-await pool.query(`UPDATE residents SET ${sets} WHERE id = ?`, values);
-const [rows] = await pool.query('SELECT * FROM residents WHERE id = ?', [id]);
-res.json(rows[0]);
-} catch (err) { next(err); }
-};
-
-
-exports.remove = async (req, res, next) => {
-try {
-await pool.query('DELETE FROM residents WHERE id = ?', [req.params.id]);
-res.status(204).end();
-} catch (err) { next(err); }
+    res.json({ message: 'Resident deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting resident:', error);
+    res.status(500).json({ message: 'Error deleting resident' });
+  }
 };

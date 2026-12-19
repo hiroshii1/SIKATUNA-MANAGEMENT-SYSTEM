@@ -1,8 +1,7 @@
-import axios from "axios";
+import API from './axiosConfig';
 
-const base = axios.create({ baseURL: import.meta.env.VITE_API_URL || "http://localhost:4000/api" });
-
-export const getHouseholds = () => base.get("/households");
-export const createHousehold = (data) => base.post("/households", data);
-export const updateHousehold = (id, data) => base.put(`/households/${id}`, data);
-export const deleteHousehold = (id) => base.delete(`/households/${id}`);
+export const getHouseholds = () => API.get('/households');
+export const getHousehold = (id) => API.get(`/households/${id}`);
+export const createHousehold = (data) => API.post('/households', data);
+export const updateHousehold = (id, data) => API.put(`/households/${id}`, data);
+export const deleteHousehold = (id) => API.delete(`/households/${id}`);

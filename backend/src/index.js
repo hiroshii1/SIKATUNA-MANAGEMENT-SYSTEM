@@ -1,41 +1,46 @@
-import express from 'express'
-import cors from 'cors'
-import dotenv from 'dotenv'
-import path from 'path'
-import residentsRoutes from './routes/residents.js'
-import incidentsRoutes from "./routes/incidents.js";
-import householdsRoutes from "./routes/households.js";
-import documentsRoutes from "./routes/documents.js";
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import residentsRoutes from './routes/residents.js';  // Changed from './src/routes/residents.js'
+import authRoutes from './routes/auth.js';  // Changed from './src/routes/auth.js'
+import householdsRoutes from './routes/households.js';  // Changed from './src/routes/households.js'
+import complaintsRoutes from './routes/complaint.js';  // Changed from './src/routes/complaint.js'
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-dotenv.config()
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const app = express()
-app.use(cors())
-app.use(express.json())
+dotenv.config();
 
-// ✅ ADD THIS: Serve uploaded images statically from the "uploads" folder
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')))
+const app = express();
 
-app.use("/api/incidents", incidentsRoutes);
-app.use("/api/households", householdsRoutes);
-app.use("/api/documents", documentsRoutes);
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Root test
+// Serve static files from uploads directory with browser caching
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), { maxAge: '1d' }));
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/residents', residentsRoutes);
+app.use('/api/households', householdsRoutes);
+app.use('/api/complaints', complaintsRoutes);
+
+// Basic route
 app.get('/', (req, res) => {
-  res.send('Barangay Information System API is running ✅')
-})
+  res.json({ message: 'Barangay Management System API' });
+});
 
-// Residents API
-app.use('/api/residents', residentsRoutes)
-
-// Handle 404
-app.use((req, res) => res.status(404).json({ message: 'Route not found' }))
-
-// Global error handler
+// Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err)
-  res.status(500).json({ message: 'Internal server error' })
-})
+  console.error(err.stack);
+  res.status(500).json({ message: 'Something went wrong!' });
+});
 
-const PORT = process.env.PORT || 4000
-app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`))
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

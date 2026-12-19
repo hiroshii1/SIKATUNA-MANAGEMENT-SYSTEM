@@ -1,17 +1,14 @@
+// main.jsx
 import React from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import App from './App'
-import { ThemeProvider } from '@mui/material'
-import theme from './theme/theme'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom' // Import BrowserRouter
+import App from './App.jsx'
+import './index.css'
 
-
-createRoot(document.getElementById('root')).render(
-<React.StrictMode>
-<BrowserRouter>
-<ThemeProvider theme={theme}>
-<App />
-</ThemeProvider>
-</BrowserRouter>
-</React.StrictMode>
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter> {/* Wrap App with BrowserRouter */}
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>,
 )
